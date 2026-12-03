@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Form Kontrol Pemakaian Bahan</title>
+<title>Monitoring Gentani Quality Control</title>
 <style>
 :root{--ink:#1d2730;--mut:#66727d;--line:#d9dee3;--bg:#f2f4f5;--card:#fff;--pagi:#e0a100;--malam:#1f4e8c;--ok:#1b7f4b;--okbg:#dff3e6;--over:#b3261e;--overbg:#fbe0de;--chk:#5d6670;--chkbg:#e9ecef;--acc:#1f4e8c}
 *{box-sizing:border-box}
@@ -21,18 +21,30 @@ button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:4px
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button:hover{filter:brightness(.96)}
 .tabs{display:flex}.tabs button{border-radius:0;font-weight:600}.tabs button:first-child{border-radius:4px 0 0 4px}.tabs button:last-child{border-radius:0 4px 4px 0;border-left:0}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pri2{background:#1b6b3a;border-color:#1b6b3a;color:#fff;font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.dlg{background:#fff;border-radius:8px;padding:16px;max-width:360px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.dlg p{margin:0 0 14px;font-size:14px}.dlg div{display:flex;gap:8px;justify-content:flex-end}.dlg button{height:34px;padding:0 16px}
+.b.RUN{background:#fff1cc;color:#8a5a00}
+.gt{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding-bottom:2px}
+.pend{padding:8px 12px}.pend h2{font-size:13px;margin:0 0 4px}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--line)}
+.bd{display:inline-block;margin-left:5px;min-width:16px;padding:0 4px;border-radius:8px;background:#e0a100;color:#1d2730;font-size:11px;line-height:16px;text-align:center}
 .sync{font-size:11px;padding:3px 8px;border-radius:10px;background:var(--chkbg);color:var(--chk);align-self:center}
 .sync.ok{background:var(--okbg);color:var(--ok)}.sync.off{background:var(--overbg);color:var(--over)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
 .entry{padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end}
-.entry .btns{display:flex;gap:6px}
+.entry .btns{display:flex;gap:8px;grid-column:span 2;min-width:0}
+.entry .btns button{flex:1;height:38px;padding:0 16px;font-size:14px;white-space:nowrap}
+.entry .btns #btnCancel{flex:0 0 auto}
+@media(max-width:640px){.entry .btns{grid-column:1/-1}}
 .pv{grid-column:1/-1;font-size:12px;color:var(--mut);min-height:18px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr)}
 .stats div{padding:8px 12px;border-right:1px solid var(--line)}
 .stats div:last-child{border-right:0}
 .stats b{display:block;font-size:18px}
 .stats span{font-size:11px;color:var(--mut)}
-.chart{padding:10px 12px 6px}
+.chart{padding:10px 12px 6px}.cl{margin-top:8px}.cn .sf{margin-left:auto;display:flex;gap:10px;font-weight:400;font-size:11px;color:var(--mut)}.cn .sf label{flex-direction:row;align-items:center;gap:4px}.cn .sf input{height:24px;width:62px;padding:0 6px}.cn{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-weight:700;font-size:12px;color:var(--ink);border-left:3px solid var(--acc);padding-left:6px}
 .chart h2,.tbl h2{font-size:13px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .lg{display:flex;gap:12px;font-size:12px;font-weight:400;color:var(--mut)}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -57,12 +69,10 @@ tr:hover td{background:#f8fafb}
 <body>
 <div class="wrap">
 <header>
-  <h1>Form Kontrol Pemakaian <span id="matName">Tungsten</span><small>Area: QC Casting &middot; pakai per pcs = (berat awal &minus; berat akhir) / jumlah pcs</small></h1>
+  <h1>Monitoring Gentani Quality Control<small>Pemakaian <span id="matName">Tungsten</span> &middot; Area: QC Casting &middot; pakai per pcs = (berat awal &minus; berat akhir) / jumlah pcs</small></h1>
   <div class="ctl noprint">
-    <div class="tabs" role="tablist" aria-label="Bahan"><button type="button" role="tab" data-m="W">Tungsten</button><button type="button" role="tab" data-m="Sn">Sn</button></div>
+    <div class="tabs" role="tablist" aria-label="Bahan"><button type="button" role="tab" data-m="W">Tungsten</button><button type="button" role="tab" data-m="Sn">Sn</button><button type="button" role="tab" data-m="Cr">Crucible</button></div>
     <label>Bulan<input type="month" id="month"></label>
-    <label>Standar (g/pcs)<input type="number" id="std" step="0.01" min="0" style="width:90px"></label>
-    <label>Toleransi (g/pcs)<input type="number" id="tol" step="0.01" min="0" style="width:90px"></label>
     <button id="btnCsv">Ekspor CSV</button>
     <button id="btnPrint">Cetak</button>
     <span class="sync" id="sync">Lokal</span>
@@ -72,15 +82,21 @@ tr:hover td{background:#f8fafb}
 <div class="pbar" id="pbar"></div>
 
 <form class="panel entry noprint" id="form" autocomplete="off">
+  <div class="gt">Awal shift</div>
   <label>Tanggal<input type="date" id="fTgl" required></label>
   <label>Shift<select id="fShift"><option>Pagi</option><option>Malam</option></select></label>
+  <label>Line<select id="fLine"><option value="ACE">EMIA PRO 2 (ACE)</option><option value="DISA">EMIA PRO 1 (DISA)</option><option value="BU">EMIA 320 V2 (BACK UP)</option></select></label>
   <label>Berat awal (g)<input type="number" id="fAwal" step="any" min="0" required></label>
-  <label>Berat akhir (g)<input type="number" id="fAkhir" step="any" min="0" required></label>
-  <label>Jumlah pcs<input type="number" id="fPcs" step="1" min="1" required></label>
   <label>PIC<input type="text" id="fPic" placeholder="Nama / paraf"></label>
-  <div class="btns"><button class="pri" type="submit" id="btnSave">Simpan</button><button type="button" id="btnCancel" hidden>Batal</button></div>
+  <div class="btns"><button class="pri" type="button" id="btnAwal">Simpan awal shift</button></div>
+  <div class="gt">Akhir shift</div>
+  <label>Berat akhir (g)<input type="number" id="fAkhir" step="any" min="0"></label>
+  <label>Jumlah pcs<input type="number" id="fPcs" step="1" min="1"></label>
+  <div class="btns"><button class="pri2" type="button" id="btnAkhir">Simpan akhir shift</button><button type="button" id="btnCancel" hidden>Batal</button></div>
   <div class="pv" id="pv"></div>
 </form>
+
+<div class="panel pend noprint" id="pend" hidden></div>
 
 <div class="panel stats" id="stats"></div>
 
@@ -88,16 +104,16 @@ tr:hover td{background:#f8fafb}
   <h2>Pemakaian <span id="chMat">tungsten</span> per pcs (g) per hari
     <span class="lg"><span><i style="background:#1b6b3a"></i>OK Pagi</span><span><i style="background:#7fd49b"></i>OK Malam</span><span><i style="background:#a31621"></i>NG Pagi</span><span><i style="background:#ee7a7d"></i>NG Malam</span></span>
   </h2>
-  <div id="chart"></div>
+  <div id="charts"></div>
 </div>
 
 <div class="panel tbl">
-  <h2>Data pengujian</h2>
+  <h2>Data pengujian <label class="noprint" style="flex-direction:row;align-items:center;gap:6px">Line <select id="tLine"><option value="ALL">Semua</option><option value="ACE">EMIA PRO 2 (ACE)</option><option value="DISA">EMIA PRO 1 (DISA)</option><option value="BU">EMIA 320 V2 (BACK UP)</option></select></label></h2>
   <div class="sc"><table>
-    <thead><tr><th>Tanggal</th><th>Shift</th><th>Awal (g)</th><th>Akhir (g)</th><th>Pcs</th><th>Total (g)</th><th>Per pcs (g)</th><th>Selisih (g)</th><th>Status</th><th class="l">PIC</th><th class="noprint"></th></tr></thead>
+    <thead><tr><th>Tanggal</th><th>Shift</th><th>Line</th><th>Awal (g)</th><th>Akhir (g)</th><th>Pcs</th><th>Total (g)</th><th>Per pcs (g)</th><th>Selisih (g)</th><th>Status</th><th class="l">PIC</th><th class="noprint"></th></tr></thead>
     <tbody id="tbody"></tbody>
   </table></div>
-  <div class="empty" id="empty" hidden>Belum ada data di bulan ini. Isi form di atas lalu klik Simpan.</div>
+  <div class="empty" id="empty" hidden>Belum ada data untuk pilihan ini. Isi form di atas lalu klik Simpan.</div>
 </div>
 </div>
 
@@ -105,36 +121,46 @@ tr:hover td{background:#f8fafb}
 /* ====== KONFIGURASI ======
    Isi dengan URL Web App Google Apps Script (akhiran /exec).
    Kosong = data hanya tersimpan di browser (localStorage). */
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzE2NFtrki2QzEY_k5WElVY2dEkjhYwqB1REHK_CVdRe9qgN974CmXYSUHHzuCi-umGpg/exec';
+const WEBAPP_URL = '';
 const STORE = 'tungsten_kontrol_v1';
 
 const $ = id => document.getElementById(id);
-const MATS = {W:'Tungsten', Sn:'Sn'};
-let S = {rows:[], del:[], cfg:{mat:'W', month:'', m:{W:{std:0.5,tol:0}, Sn:{std:0.5,tol:0}}}};
-const C = () => S.cfg.m[S.cfg.mat];
+const MATS = {W:'Tungsten', Sn:'Sn', Cr:'Crucible'};
+const LINES = [['ACE','EMIA PRO 2 (ACE)'],['DISA','EMIA PRO 1 (DISA)'],['BU','EMIA 320 V2 (BACK UP)']];
+const LN = Object.fromEntries(LINES);
+const lineOf = r => LN[r.line] ? r.line : 'ACE';
+let tblLine = 'ALL';
+let S = {rows:[], del:[], cfg:{mat:'W', month:'', m:{}}};
+Object.keys(MATS).forEach(k=>{S.cfg.m[k]={}; LINES.forEach(([L])=>S.cfg.m[k][L]={std:0.5,tol:0})});
+const C = L => S.cfg.m[S.cfg.mat][L];
 const mname = () => MATS[S.cfg.mat];
-let editId = null;
+let editId = null, lastLine = 'ACE';
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const f2 = n => isFinite(n) ? n.toFixed(2) : '';
-const f1 = n => isFinite(n) ? n.toFixed(1) : '';
+const f2 = n => (n!=null && isFinite(n)) ? n.toFixed(2) : '';
+const f1 = n => (n!=null && isFinite(n)) ? n.toFixed(1) : '';
 const pad = n => String(n).padStart(2,'0');
 const todayStr = () => {const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const defShift = () => {const h=new Date().getHours();return (h>=7&&h<19)?'Pagi':'Malam'};
 const dmy = s => {const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 
 function load(){try{const j=JSON.parse(localStorage.getItem(STORE));if(j){S.rows=j.rows||[];S.del=j.del||[];const c=j.cfg||{}; if(c.month)S.cfg.month=c.month; if(MATS[c.mat])S.cfg.mat=c.mat;
-    if(c.m){Object.keys(MATS).forEach(k=>{if(c.m[k])Object.assign(S.cfg.m[k],c.m[k])})}
-    else{if(c.std!=null)S.cfg.m.W.std=c.std; if(c.tol!=null)S.cfg.m.W.tol=c.tol}}}catch(e){}}
+    const setAll=(k,o)=>LINES.forEach(([L])=>Object.assign(S.cfg.m[k][L],o));
+    if(c.m){Object.keys(MATS).forEach(k=>{const v=c.m[k]; if(!v)return;
+      if(v.std!=null||v.tol!=null) setAll(k,{std:v.std,tol:v.tol});           // format lama: satu standar per bahan
+      else LINES.forEach(([L])=>{if(v[L])Object.assign(S.cfg.m[k][L],v[L])})})}
+    else{const o={}; if(c.std!=null)o.std=c.std; if(c.tol!=null)o.tol=c.tol; setAll('W',o)}}}catch(e){}}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
 
+const isOpen = r => r.akhir==null || !isFinite(r.akhir) || r.pcs==null || !(r.pcs>0);
 function calc(r){
-  const c=C(), tot=r.awal-r.akhir, pp=r.pcs>0?tot/r.pcs:NaN;
+  if(isOpen(r)) return {tot:NaN, pp:NaN, sel:NaN, st:'RUN'};
+  const c=C(lineOf(r)), tot=r.awal-r.akhir, pp=r.pcs>0?tot/r.pcs:NaN;
   let st='';
   if(isFinite(pp)) st = tot<0 ? 'CEK' : (pp<=c.std+c.tol+1e-9 ? 'OK' : 'OVER');
   return {tot, pp, sel:pp-c.std, st};
 }
-const stLabel = s => s==='CEK'?'CEK DATA':s;
+const stLabel = s => s==='CEK'?'CEK DATA':s==='RUN'?'BERJALAN':s;
 
 /* ====== SINKRONISASI ====== */
 function setSync(k,msg){
@@ -146,10 +172,11 @@ async function api(body){
   const r = await fetch(WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   const j = await r.json(); if(!j.ok) throw new Error(j.error||'gagal'); return j;
 }
+const numN = v => (v===''||v==null) ? null : num(v);
 const num = v => typeof v==='number' ? v : parseFloat(String(v).replace(',','.'));
 const normDate = v => { v=String(v||'').trim(); let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[1]+'-'+m[2]+'-'+m[3];
   m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); return m? m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]) : v; };
-const clean = r => ({id:r.id,mat:r.mat||'W',tgl:r.tgl,shift:r.shift,awal:r.awal,akhir:r.akhir,pcs:r.pcs,pic:r.pic});
+const clean = r => ({id:r.id,mat:r.mat||'W',line:lineOf(r),tgl:r.tgl,shift:r.shift,awal:r.awal,akhir:r.akhir,pcs:r.pcs,pic:r.pic});
 async function flush(){
   if(!WEBAPP_URL){setSync('local');return}
   setSync('busy');
@@ -167,7 +194,7 @@ async function pull(){
     try{ j = JSON.parse(txt) }catch(e){ throw new Error('respon bukan data (cek akses deployment = Anyone dan URL /exec)') }
     if(!j.ok) throw new Error(j.error||'respon ditolak');
     const pend = S.rows.filter(r=>r._p), skip = new Set(pend.map(r=>r.id).concat(S.del));
-    S.rows = j.rows.filter(r=>!skip.has(String(r.id))).map(r=>({id:String(r.id),mat:MATS[r.mat]?r.mat:'W',tgl:normDate(r.tgl),shift:r.shift,awal:num(r.awal),akhir:num(r.akhir),pcs:num(r.pcs),pic:r.pic||'',_p:0})).concat(pend);
+    S.rows = j.rows.filter(r=>!skip.has(String(r.id))).map(r=>({id:String(r.id),mat:MATS[r.mat]?r.mat:'W',line:LN[r.line]?r.line:'ACE',tgl:normDate(r.tgl),shift:r.shift,awal:num(r.awal),akhir:numN(r.akhir),pcs:numN(r.pcs),pic:r.pic||'',_p:0})).concat(pend);
     persist(); return true;
   }catch(e){ setSync('off', e.message); return false; }
 }
@@ -187,7 +214,7 @@ function renderStats(){
   $('stats').innerHTML =
     `<div><b>${pcs}</b><span>Total pcs diuji</span></div>`+
     `<div><b>${f1(tot)||'0.0'} g</b><span>${mname()} terpakai</span></div>`+
-    `<div><b>${f2(avg)||'-'} g</b><span>Rata-rata per pcs (standar ${C().std})</span></div>`+
+    `<div><b>${f2(avg)||'-'} g</b><span>Rata-rata per pcs (gabungan line)</span></div>`+
     `<div><b style="color:${over?'var(--over)':'inherit'}">${over}</b><span>Entri OVER standar</span></div>`;
 }
 
@@ -196,93 +223,151 @@ function niceCeil(v){
   return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;
 }
 function renderChart(){
+  if(!monthRows().some(r=>!isOpen(r))){ $('charts').innerHTML='<div class="empty">Grafik akan muncul setelah data akhir shift disimpan.</div>'; return; }
   const [y,m]=S.cfg.month.split('-').map(Number), days=new Date(y,m,0).getDate();
-  const agg={};
+  const aggs={}; LINES.forEach(([k])=>aggs[k]={});
   monthRows().forEach(r=>{
     const c=calc(r); if(c.st==='CEK'||!isFinite(c.pp))return;
-    const k=+r.tgl.slice(8,10)+'|'+r.shift; (agg[k]=agg[k]||{g:0,p:0}); agg[k].g+=c.tot; agg[k].p+=r.pcs;
+    const A=aggs[lineOf(r)], k=+r.tgl.slice(8,10)+'|'+r.shift; (A[k]=A[k]||{g:0,p:0}); A[k].g+=c.tot; A[k].p+=r.pcs;
   });
-  const val=(d,s)=>{const a=agg[d+'|'+s];return a&&a.p?a.g/a.p:null};
-  let mx=Math.max(0.01,C().std); for(let d=1;d<=days;d++)['Pagi','Malam'].forEach(s=>{const v=val(d,s);if(v!=null&&v>mx)mx=v});
-  const top=niceCeil(mx), W=1000,H=290,pl=44,pr=8,pt=30,pb=26, ph=H-pt-pb, gw=(W-pl-pr)/days, bw=Math.min(gw*0.4,16);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang pemakaian ${mname()} per pcs, shift Pagi dan Malam">`;
-  for(let i=0;i<=4;i++){
-    const v=top*i/4, yy=pt+ph-ph*i/4;
-    s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#e1e5e8"/><text x="${pl-6}" y="${yy+3}" font-size="10" text-anchor="end">${v.toFixed(top<1?2:1)}</text>`;
-  }
-  for(let d=1;d<=days;d++){
-    const cx=pl+gw*(d-0.5);
-    s+=`<text x="${cx}" y="${H-9}" font-size="10" text-anchor="middle">${d}</text>`;
-    [['Pagi','#1b6b3a','#a31621',-bw-0.5],['Malam','#7fd49b','#ee7a7d',0.5]].forEach(([sh,colOk,colOver,dx])=>{
-      const v=val(d,sh); if(v==null)return;
-      const col = v>C().std+C().tol+1e-9 ? colOver : colOk;
-      const h=Math.max(v/top*ph,1), x=cx+dx, yy=pt+ph-h;
-      s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${h}" fill="${col}" rx="1"><title>${d}/${m} ${sh}: ${v.toFixed(2)} g/pcs</title></rect>`;
-      s+=`<text x="${x+bw/2}" y="${yy-3}" font-size="9" transform="rotate(-90 ${x+bw/2} ${yy-3})">${v.toFixed(2)}</text>`;
-    });
-  }
-  const sy=pt+ph-C().std/top*ph;
-  s+=`<line x1="${pl}" x2="${W-pr}" y1="${sy}" y2="${sy}" stroke="#1d2730" stroke-width="1.4" stroke-dasharray="6 4"/>`+
-     `<text x="${W-pr-2}" y="${sy-4}" font-size="11" font-weight="700" text-anchor="end" style="fill:#1d2730;paint-order:stroke;stroke:#fff;stroke-width:3px">Std ${C().std}</text>`;
-  s+=`<text x="12" y="${pt+ph/2}" font-size="10" text-anchor="middle" transform="rotate(-90 12 ${pt+ph/2})">g / pcs</text></svg>`;
-  $('chart').innerHTML=s;
+  const val=(L,d,s)=>{const a=aggs[L][d+'|'+s];return a&&a.p?a.g/a.p:null};
+  let mx=Math.max(0.01,...LINES.map(([L])=>C(L).std));
+  LINES.forEach(([L])=>{for(let d=1;d<=days;d++)['Pagi','Malam'].forEach(s=>{const v=val(L,d,s);if(v!=null&&v>mx)mx=v})});
+  const top=niceCeil(mx), W=1000,H=235,pl=44,pr=8,pt=30,pb=24, ph=H-pt-pb, gw=(W-pl-pr)/days, bw=Math.min(gw*0.4,16);
+  const one=(L,name)=>{
+    const cf=C(L);
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang pemakaian ${mname()} line ${name}, shift Pagi dan Malam">`;
+    for(let i=0;i<=4;i++){
+      const v=top*i/4, yy=pt+ph-ph*i/4;
+      s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#e1e5e8"/><text x="${pl-6}" y="${yy+3}" font-size="10" text-anchor="end">${v.toFixed(top<1?2:1)}</text>`;
+    }
+    for(let d=1;d<=days;d++){
+      const cx=pl+gw*(d-0.5);
+      s+=`<text x="${cx}" y="${H-8}" font-size="10" text-anchor="middle">${d}</text>`;
+      [['Pagi','#1b6b3a','#a31621',-bw-0.5],['Malam','#7fd49b','#ee7a7d',0.5]].forEach(([sh,colOk,colOver,dx])=>{
+        const v=val(L,d,sh); if(v==null)return;
+        const col = v>cf.std+cf.tol+1e-9 ? colOver : colOk;
+        const hh=Math.max(v/top*ph,1), x=cx+dx, yy=pt+ph-hh;
+        s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${hh}" fill="${col}" rx="1"><title>${name} ${d}/${m} ${sh}: ${v.toFixed(2)} g/pcs</title></rect>`;
+        s+=`<text x="${x+bw/2}" y="${yy-3}" font-size="9" transform="rotate(-90 ${x+bw/2} ${yy-3})">${v.toFixed(2)}</text>`;
+      });
+    }
+    const sy=pt+ph-cf.std/top*ph;
+    s+=`<line x1="${pl}" x2="${W-pr}" y1="${sy}" y2="${sy}" stroke="#1d2730" stroke-width="1.4" stroke-dasharray="6 4"/>`+
+       `<text x="${W-pr-2}" y="${sy-4}" font-size="11" font-weight="700" text-anchor="end" style="fill:#1d2730;paint-order:stroke;stroke:#fff;stroke-width:3px">Std ${cf.std}</text>`+
+       `<text x="12" y="${pt+ph/2}" font-size="10" text-anchor="middle" transform="rotate(-90 12 ${pt+ph/2})">g / pcs</text></svg>`;
+    return `<div class="cl"><div class="cn">${esc(name)}<span class="sf noprint"><label>Std (g/pcs)<input type="number" step="0.01" min="0" data-l="${L}" data-k="std" value="${cf.std}"></label><label>Toleransi<input type="number" step="0.01" min="0" data-l="${L}" data-k="tol" value="${cf.tol}"></label></span></div>${s}</div>`;
+  };
+  $('charts').innerHTML = LINES.map(([L,name])=>one(L,name)).join('');
 }
 
 function renderTable(){
-  const rs=monthRows().sort((a,b)=> a.tgl===b.tgl ? (a.shift===b.shift?0:a.shift==='Malam'?-1:1) : (a.tgl<b.tgl?1:-1));
+  const rs=monthRows().filter(r=>tblLine==='ALL'||lineOf(r)===tblLine).sort((a,b)=> a.tgl===b.tgl ? (a.shift===b.shift ? (lineOf(a)<lineOf(b)?-1:1) : a.shift==='Malam'?-1:1) : (a.tgl<b.tgl?1:-1));
   $('empty').hidden = rs.length>0;
   $('tbody').innerHTML = rs.map(r=>{
     const c=calc(r), sel=isFinite(c.sel)?(c.sel>0?'+':'')+f2(c.sel):'';
-    return `<tr><td>${dmy(r.tgl)}</td><td>${esc(r.shift)}</td><td>${f1(r.awal)}</td><td>${f1(r.akhir)}</td><td>${r.pcs}</td><td>${f1(c.tot)}</td><td><b>${f2(c.pp)}</b></td><td>${sel}</td><td>${c.st?`<span class="b ${c.st}">${stLabel(c.st)}</span>`:''}</td><td class="l">${esc(r.pic)}</td><td class="noprint"><button class="ic" data-e="${esc(r.id)}">Ubah</button> <button class="ic" data-d="${esc(r.id)}">Hapus</button></td></tr>`;
+    return `<tr><td>${dmy(r.tgl)}</td><td>${esc(r.shift)}</td><td>${LN[lineOf(r)]}</td><td>${f1(r.awal)}</td><td>${f1(r.akhir)}</td><td>${r.pcs==null?'':r.pcs}</td><td>${f1(c.tot)}</td><td><b>${f2(c.pp)}</b></td><td>${sel}</td><td>${c.st?`<span class="b ${c.st}">${stLabel(c.st)}</span>`:''}</td><td class="l">${esc(r.pic)}</td><td class="noprint"><button class="ic" data-e="${esc(r.id)}">${isOpen(r)?'Isi akhir':'Ubah'}</button> <button class="ic" data-d="${esc(r.id)}">Hapus</button></td></tr>`;
   }).join('');
 }
 
 function renderAll(){
   const [y,m]=S.cfg.month.split('-');
-  $('pbar').textContent = mname()+' | Periode: '+pad(+m)+'/'+y+' | Standar '+C().std+' g/pcs';
-  $('matName').textContent=mname(); $('chMat').textContent=mname().toLowerCase()==='sn'?'Sn':'tungsten'; document.title='Form Kontrol Pemakaian '+mname();
+  $('pbar').textContent = mname()+' | Periode: '+pad(+m)+'/'+y+' | Standar (g/pcs): '+LINES.map(([L,n])=>n+' '+C(L).std).join(' | ');
+  $('matName').textContent=mname(); $('chMat').textContent=S.cfg.mat==='Sn'?'Sn':mname().toLowerCase(); 
   document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.m===S.cfg.mat;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-  renderStats(); renderChart(); renderTable();
+  document.querySelectorAll('.tabs button').forEach(b=>{const n=S.rows.filter(r=>(r.mat||'W')===b.dataset.m&&isOpen(r)).length; b.innerHTML=MATS[b.dataset.m]+(n?`<span class="bd" title="${n} data menunggu isi akhir shift">${n}</span>`:'')});
+  renderStats(); renderChart(); renderTable(); renderPending();
+}
+function renderPending(){
+  const op=S.rows.filter(r=>(r.mat||'W')===S.cfg.mat && isOpen(r)).sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.shift==='Pagi'?-1:1));
+  $('pend').hidden=!op.length;
+  $('pend').innerHTML = op.length ? `<h2>Menunggu isi akhir shift (${op.length})</h2>`+op.map(r=>`<div class="pi"><span><b>${dmy(r.tgl)}</b> ${esc(r.shift)} &middot; ${LN[lineOf(r)]} &middot; awal ${f1(r.awal)} g${r.pic?' &middot; '+esc(r.pic):''}</span><button class="ic pri" type="button" data-f="${esc(r.id)}">Isi akhir shift</button></div>`).join('') : '';
 }
 
+/* Dialog konfirmasi di dalam halaman (confirm() bawaan browser sering diblokir) */
+function ask(msg, okText){
+  return new Promise(res=>{
+    const ov=document.createElement('div'); ov.className='ov';
+    ov.innerHTML='<div class="dlg" role="alertdialog" aria-modal="true"><p></p><div><button type="button" class="n">Batal</button><button type="button" class="pri y"></button></div></div>';
+    ov.querySelector('p').textContent=msg; ov.querySelector('.y').textContent=okText||'Ya';
+    const done=v=>{ov.remove();res(v)};
+    ov.querySelector('.y').onclick=()=>done(true); ov.querySelector('.n').onclick=()=>done(false);
+    ov.addEventListener('keydown',e=>{if(e.key==='Escape')done(false)});
+    document.body.appendChild(ov); ov.querySelector('.y').focus();
+  });
+}
+const pvMsg=(t,err)=>{$('pv').innerHTML=err?`<span style="color:var(--over)">${t}</span>`:t};
 function preview(){
-  const r={awal:parseFloat($('fAwal').value),akhir:parseFloat($('fAkhir').value),pcs:parseInt($('fPcs').value,10)};
-  if(!isFinite(r.awal)||!isFinite(r.akhir)||!(r.pcs>0)){$('pv').textContent='';return}
-  const c=calc(r);
-  $('pv').innerHTML = `Total ${f1(c.tot)} g &middot; per pcs <b>${f2(c.pp)} g</b> &middot; <span class="b ${c.st}">${stLabel(c.st)}</span>`;
+  const aw=parseFloat($('fAwal').value), ak=parseFloat($('fAkhir').value), pc=parseInt($('fPcs').value,10);
+  if(isFinite(aw)&&isFinite(ak)&&pc>0){
+    const c=calc({line:$('fLine').value,awal:aw,akhir:ak,pcs:pc});
+    pvMsg(`Total ${f1(c.tot)} g &middot; per pcs <b>${f2(c.pp)} g</b> &middot; <span class="b ${c.st}">${stLabel(c.st)}</span>`);
+  } else $('pv').textContent='';
 }
 
 /* ====== AKSI ====== */
 function resetForm(){
   editId=null; $('form').reset();
-  $('fTgl').value=todayStr(); $('fShift').value=defShift();
-  $('btnSave').textContent='Simpan'; $('btnCancel').hidden=true; $('pv').textContent='';
+  $('fTgl').value=todayStr(); $('fShift').value=defShift(); $('fLine').value=lastLine;
+  $('btnCancel').hidden=true; $('pv').textContent='';
 }
-$('form').addEventListener('submit', async ev=>{
-  ev.preventDefault();
-  const r={id:editId||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)), mat:S.cfg.mat,
-    tgl:$('fTgl').value, shift:$('fShift').value, 
-    awal:parseFloat($('fAwal').value), akhir:parseFloat($('fAkhir').value), pcs:parseInt($('fPcs').value,10), pic:$('fPic').value.trim(), _p:1};
-  if(!r.tgl||!isFinite(r.awal)||!isFinite(r.akhir)||!(r.pcs>0)) return;
-  if(r.akhir>r.awal && !confirm('Berat akhir lebih besar dari berat awal. Tetap simpan?')) return;
-  const i=S.rows.findIndex(x=>x.id===r.id);
-  if(i>=0) S.rows[i]=r; else S.rows.push(r);
+function startEdit(id){
+  const r=S.rows.find(x=>x.id===id); if(!r)return;
+  editId=r.id;
+  $('fTgl').value=r.tgl; $('fShift').value=r.shift; $('fLine').value=lineOf(r); $('fAwal').value=r.awal;
+  $('fAkhir').value=r.akhir==null?'':r.akhir; $('fPcs').value=r.pcs==null?'':r.pcs; $('fPic').value=r.pic;
+  $('btnCancel').hidden=false; preview();
+  $(isOpen(r)?'fAkhir':'fAwal').focus(); window.scrollTo({top:0,behavior:'smooth'});
+}
+const readAwal=()=>({tgl:$('fTgl').value, shift:$('fShift').value, line:$('fLine').value, awal:parseFloat($('fAwal').value), pic:$('fPic').value.trim()});
+function afterSave(r,note){
   S.cfg.month=r.tgl.slice(0,7); $('month').value=S.cfg.month;
-  const keep={pic:r.pic,shift:r.shift,tgl:r.tgl};
-  persist(); resetForm(); $('fPic').value=keep.pic; $('fTgl').value=keep.tgl; $('fShift').value=keep.shift;
-  renderAll(); flush();
-});
+  const keep={pic:r.pic,shift:r.shift,tgl:r.tgl}; lastLine=lineOf(r);
+  persist(); resetForm(); $('fPic').value=keep.pic; $('fTgl').value=keep.tgl; $('fShift').value=keep.shift; $('fLine').value=lineOf(r);
+  renderAll(); pvMsg(note); flush();
+}
+/* Tombol 1: simpan awal shift (tanggal, shift, line, berat awal) -> status BERJALAN */
+async function saveAwal(){
+  const a=readAwal();
+  if(!a.tgl||!isFinite(a.awal)){pvMsg('Isi tanggal dan berat awal dulu.',true);return}
+  let r=editId?S.rows.find(x=>x.id===editId):null;
+  if(!r){
+    if(S.rows.some(x=>(x.mat||'W')===S.cfg.mat && x.tgl===a.tgl && x.shift===a.shift && lineOf(x)===a.line)
+       && !(await ask('Data untuk tanggal, shift, dan line ini sudah ada. Tetap tambah?','Tetap tambah'))) return;
+    r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), mat:S.cfg.mat, akhir:null, pcs:null};
+    S.rows.push(r);
+  }
+  Object.assign(r,a,{_p:1});
+  afterSave(r, isOpen(r) ? 'Awal shift tersimpan (BERJALAN). Lengkapi berat akhir dan pcs di akhir shift.' : 'Data awal shift diperbarui.');
+}
+/* Tombol 2: simpan akhir shift (berat akhir, pcs) -> data lengkap, masuk grafik */
+async function saveAkhir(){
+  const ak=parseFloat($('fAkhir').value), pc=parseInt($('fPcs').value,10);
+  if(!isFinite(ak)||!(pc>0)){pvMsg('Isi berat akhir dan jumlah pcs dulu.',true);return}
+  const a=readAwal();
+  let r=editId?S.rows.find(x=>x.id===editId):null;
+  if(r){ if(a.tgl&&isFinite(a.awal)) Object.assign(r,a); }
+  else{
+    r=S.rows.find(x=>(x.mat||'W')===S.cfg.mat && x.tgl===a.tgl && x.shift===a.shift && lineOf(x)===a.line && isOpen(x));
+    if(!r){pvMsg('Belum ada data awal shift untuk tanggal, shift, dan line ini. Simpan awal shift dulu, atau pilih dari daftar "Menunggu isi akhir shift".',true);return}
+  }
+  if(ak>r.awal && !(await ask('Berat akhir lebih besar dari berat awal. Tetap simpan?','Tetap simpan'))) return;
+  Object.assign(r,{akhir:ak,pcs:pc,_p:1});
+  const c=calc(r);
+  afterSave(r, `Akhir shift tersimpan &middot; per pcs <b>${f2(c.pp)} g</b> &middot; <span class="b ${c.st}">${stLabel(c.st)}</span>`);
+}
+$('btnAwal').onclick=saveAwal; $('btnAkhir').onclick=saveAkhir;
+$('form').addEventListener('submit', ev=>ev.preventDefault());
+$('form').addEventListener('keydown', ev=>{ if(ev.key==='Enter' && ev.target.tagName==='INPUT'){ ev.preventDefault(); (ev.target.id==='fAkhir'||ev.target.id==='fPcs') ? saveAkhir() : saveAwal(); }});
 $('btnCancel').onclick=resetForm;
-['fAwal','fAkhir','fPcs'].forEach(i=>$(i).addEventListener('input',preview));
+['fAwal','fAkhir','fPcs','fLine'].forEach(i=>$(i).addEventListener('input',preview));
+$('pend').addEventListener('click', ev=>{const b=ev.target.closest('button[data-f]'); if(b) startEdit(b.dataset.f)});
 
-$('tbody').addEventListener('click', ev=>{
+$('tbody').addEventListener('click', async ev=>{
   const b=ev.target.closest('button'); if(!b)return;
-  if(b.dataset.e){
-    const r=S.rows.find(x=>x.id===b.dataset.e); if(!r)return;
-    editId=r.id; $('fTgl').value=r.tgl; $('fShift').value=r.shift; $('fAwal').value=r.awal; $('fAkhir').value=r.akhir; $('fPcs').value=r.pcs; $('fPic').value=r.pic;
-    $('btnSave').textContent='Perbarui'; $('btnCancel').hidden=false; preview(); $('fAwal').focus(); window.scrollTo({top:0,behavior:'smooth'});
-  }else if(b.dataset.d){
-    if(!confirm('Hapus data ini?'))return;
+  if(b.dataset.e){ startEdit(b.dataset.e); }
+  else if(b.dataset.d){
+    if(!(await ask('Hapus data ini?','Hapus')))return;
     const id=b.dataset.d; S.rows=S.rows.filter(x=>x.id!==id);
     if(WEBAPP_URL) S.del.push(id);
     if(editId===id) resetForm();
@@ -291,20 +376,24 @@ $('tbody').addEventListener('click', ev=>{
 });
 
 $('month').onchange=()=>{ if(!$('month').value)return; S.cfg.month=$('month').value; persist(); renderAll(); };
-$('std').onchange=()=>{ C().std=Math.max(0,parseFloat($('std').value)||0); persist(); renderAll(); preview(); };
-$('tol').onchange=()=>{ C().tol=Math.max(0,parseFloat($('tol').value)||0); persist(); renderAll(); preview(); };
+$('charts').addEventListener('change', ev=>{
+  const i=ev.target; if(!i.dataset||!i.dataset.l)return;
+  S.cfg.m[S.cfg.mat][i.dataset.l][i.dataset.k]=Math.max(0,parseFloat(i.value)||0);
+  persist(); renderAll(); preview();
+});
+$('tLine').onchange=()=>{tblLine=$('tLine').value;renderTable()};
 $('btnPrint').onclick=()=>window.print();
 $('btnCsv').onclick=()=>{
-  const rows=monthRows().sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.shift==='Pagi'?-1:1));
+  const rows=monthRows().sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.shift===b.shift?(lineOf(a)<lineOf(b)?-1:1):(a.shift==='Pagi'?-1:1)));
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  let out='Tanggal,Shift,Berat Awal (g),Berat Akhir (g),Pcs,Total (g),Per Pcs (g),Selisih (g),Status,PIC\n';
-  rows.forEach(r=>{const c=calc(r); out+=[r.tgl,r.shift,r.awal,r.akhir,r.pcs,f1(c.tot),f2(c.pp),f2(c.sel),stLabel(c.st),q(r.pic)].join(',')+'\n'});
+  let out='Tanggal,Shift,Line,Berat Awal (g),Berat Akhir (g),Pcs,Total (g),Per Pcs (g),Selisih (g),Status,PIC\n';
+  rows.forEach(r=>{const c=calc(r); out+=[r.tgl,r.shift,LN[lineOf(r)],r.awal,r.akhir==null?'':r.akhir,r.pcs==null?'':r.pcs,f1(c.tot),f2(c.pp),f2(c.sel),stLabel(c.st),q(r.pic)].join(',')+'\n'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'})); a.download='kontrol-'+S.cfg.mat.toLowerCase()+'-'+S.cfg.month+'.csv'; a.click();
 };
 
 document.querySelector('.tabs').addEventListener('click', ev=>{
   const b=ev.target.closest('button'); if(!b||b.dataset.m===S.cfg.mat)return;
-  S.cfg.mat=b.dataset.m; $('std').value=C().std; $('tol').value=C().tol;
+  S.cfg.mat=b.dataset.m;
   resetForm(); persist(); renderAll();
 });
 
@@ -312,7 +401,7 @@ document.querySelector('.tabs').addEventListener('click', ev=>{
 (async function init(){
   load();
   if(!S.cfg.month) S.cfg.month=todayStr().slice(0,7);
-  $('month').value=S.cfg.month; $('std').value=C().std; $('tol').value=C().tol;
+  $('month').value=S.cfg.month;
   resetForm(); renderAll(); setSync(WEBAPP_URL?'busy':'local');
   $('sync').style.cursor='pointer'; $('sync').onclick=syncAll;
   await syncAll();

@@ -137,8 +137,8 @@ function calc(r){
 const stLabel = s => s==='CEK'?'CEK DATA':s;
 
 /* ====== SINKRONISASI ====== */
-function setSync(k){
-  const e=$('sync');
+function setSync(k,msg){
+  const e=$('sync'); e.title = msg ? ('Gagal: '+msg+' (klik untuk coba lagi)') : 'Klik untuk sinkron ulang';
   e.className='sync '+(k==='ok'?'ok':k==='off'?'off':'');
   e.textContent = k==='ok'?'Tersinkron':k==='off'?'Offline (tersimpan lokal)':k==='busy'?'Menyinkron...':'Lokal';
 }
@@ -146,6 +146,9 @@ async function api(body){
   const r = await fetch(WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   const j = await r.json(); if(!j.ok) throw new Error(j.error||'gagal'); return j;
 }
+const num = v => typeof v==='number' ? v : parseFloat(String(v).replace(',','.'));
+const normDate = v => { v=String(v||'').trim(); let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[1]+'-'+m[2]+'-'+m[3];
+  m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); return m? m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]) : v; };
 const clean = r => ({id:r.id,mat:r.mat||'W',tgl:r.tgl,shift:r.shift,awal:r.awal,akhir:r.akhir,pcs:r.pcs,pic:r.pic});
 async function flush(){
   if(!WEBAPP_URL){setSync('local');return}
@@ -154,17 +157,24 @@ async function flush(){
     for(const id of [...S.del]){await api({action:'delete',id}); S.del=S.del.filter(x=>x!==id)}
     for(const r of S.rows.filter(r=>r._p)){await api({action:'upsert',row:clean(r)}); r._p=0}
     persist(); setSync('ok');
-  }catch(e){setSync('off')}
+  }catch(e){setSync('off', e.message)}
 }
 async function pull(){
-  if(!WEBAPP_URL) return;
+  if(!WEBAPP_URL) return false;
   try{
-    const j = await (await fetch(WEBAPP_URL+'?action=list')).json();
-    if(!j.ok) throw 0;
+    const resp = await fetch(WEBAPP_URL+'?action=list');
+    const txt = await resp.text(); let j;
+    try{ j = JSON.parse(txt) }catch(e){ throw new Error('respon bukan data (cek akses deployment = Anyone dan URL /exec)') }
+    if(!j.ok) throw new Error(j.error||'respon ditolak');
     const pend = S.rows.filter(r=>r._p), skip = new Set(pend.map(r=>r.id).concat(S.del));
-    S.rows = j.rows.filter(r=>!skip.has(String(r.id))).map(r=>({id:String(r.id),mat:MATS[r.mat]?r.mat:'W',tgl:r.tgl,shift:r.shift,awal:+r.awal,akhir:+r.akhir,pcs:+r.pcs,pic:r.pic||'',_p:0})).concat(pend);
-    persist();
-  }catch(e){setSync('off')}
+    S.rows = j.rows.filter(r=>!skip.has(String(r.id))).map(r=>({id:String(r.id),mat:MATS[r.mat]?r.mat:'W',tgl:normDate(r.tgl),shift:r.shift,awal:num(r.awal),akhir:num(r.akhir),pcs:num(r.pcs),pic:r.pic||'',_p:0})).concat(pend);
+    persist(); return true;
+  }catch(e){ setSync('off', e.message); return false; }
+}
+async function syncAll(){
+  if(!WEBAPP_URL){setSync('local');return}
+  setSync('busy');
+  if(await pull()){ renderAll(); await flush(); }
 }
 
 /* ====== RENDER ====== */
@@ -304,7 +314,8 @@ document.querySelector('.tabs').addEventListener('click', ev=>{
   if(!S.cfg.month) S.cfg.month=todayStr().slice(0,7);
   $('month').value=S.cfg.month; $('std').value=C().std; $('tol').value=C().tol;
   resetForm(); renderAll(); setSync(WEBAPP_URL?'busy':'local');
-  if(WEBAPP_URL){ await pull(); renderAll(); await flush(); }
+  $('sync').style.cursor='pointer'; $('sync').onclick=syncAll;
+  await syncAll();
 })();
 </script>
 </body>
